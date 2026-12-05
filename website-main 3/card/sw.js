@@ -1,5 +1,5 @@
 // Keeps the card working with no signal: everything is cached after the first visit.
-const CACHE = 'rkr-card-v1';
+const CACHE = 'rkr-card-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
