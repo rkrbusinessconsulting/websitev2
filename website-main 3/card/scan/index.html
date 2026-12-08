@@ -44,6 +44,10 @@ h1{margin:0;font:900 clamp(26px,7vw,31px)/1.05 var(--serif);letter-spacing:-.02e
 .org{margin:1px 0 0;font-size:14px;color:var(--muted)}
 .save{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:18px;border-radius:16px;border:0;background:var(--gold);color:#fff;font-weight:700;font-size:17px;text-decoration:none;box-shadow:0 8px 20px rgba(200,168,56,.35)}
 .save svg{width:22px;height:22px}
+.xbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin-top:10px;padding:8px 16px;border-radius:16px;border:0;background:#362613;color:#fff;text-align:left;cursor:pointer}
+.xbtn svg{flex:none;width:24px;height:24px;color:#f3dd8c}
+.xbtn b{display:block;font-size:16.5px}.xbtn small{display:block;font-size:12.5px;color:#e6d6b5;font-weight:500}
+.xbtn.sent{background:#efe5c4;color:var(--head)}.xbtn.sent small{color:var(--gold-d)}.xbtn.sent svg{color:var(--gold-d)}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .acts a{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:58px;justify-content:center;border-radius:14px;border:1px solid var(--line);background:#fff;text-decoration:none;font-size:12px;font-weight:600;color:var(--ink)}
 .acts a[hidden]{display:none}
@@ -67,6 +71,7 @@ h1{margin:0;font:900 clamp(26px,7vw,31px)/1.05 var(--serif);letter-spacing:-.02e
       </div>
     </div>
     <a class="save" id="save" href="/api/vcard?rep=rachelle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span data-i="save">Save contact</span></a>
+    <button class="xbtn" type="button" id="xbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4"/><path d="M3 8h13a4 4 0 0 1 4 4"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8a4 4 0 0 1-4-4"/></svg><span><b data-i="xbtn">Exchange contacts</b><small data-i="xsub">Send yours in one tap</small></span></button>
     <nav class="acts" aria-label="Contact">
       <a id="aCall" data-t="call" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span data-i="call">Call</span></a>
       <a id="aText" data-t="text" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span data-i="text">Text</span></a>
@@ -77,7 +82,22 @@ h1{margin:0;font:900 clamp(26px,7vw,31px)/1.05 var(--serif);letter-spacing:-.02e
   </section>
 
 <style>
-.swap{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:20px;box-shadow:0 18px 44px rgba(54,38,19,.07)}
+.teaser{display:flex;align-items:center;gap:14px;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 16px 16px 20px;box-shadow:0 12px 30px rgba(54,38,19,.06)}
+.teaser h2{margin:0;font:800 19px/1.2 var(--serif);color:var(--head)}
+.teaser p{margin:3px 0 0;font-size:13.5px;color:var(--muted)}
+.teaser button{flex:none;margin-left:auto;width:52px;height:52px;border-radius:50%;border:0;background:var(--gold);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 16px rgba(200,168,56,.35)}
+.teaser button svg{width:24px;height:24px}
+.sheetbg{position:fixed;inset:0;z-index:20;background:rgba(20,12,4,.45);opacity:0;pointer-events:none;transition:opacity .25s}
+.sheetbg.on{opacity:1;pointer-events:auto}
+.swap{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:460px;margin:0 auto;max-height:92dvh;overflow:auto;background:var(--card);border-radius:26px 26px 0 0;padding:10px 20px max(22px,env(safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(20,12,4,.25);transform:translateY(105%);visibility:hidden;transition:transform .3s ease,visibility 0s .3s}
+.swap.open{transform:none;visibility:visible;transition:transform .3s ease}
+.swap .grab{width:44px;height:5px;border-radius:9px;background:rgba(54,38,19,.18);margin:2px auto 10px}
+.swap .sx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);display:grid;place-items:center;cursor:pointer;color:var(--head)}
+.swap h2{padding-right:44px}
+.more{border-top:1px solid var(--line);padding-top:8px}
+.more summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--gold-d);min-height:36px;display:flex;align-items:center}
+.more[open] summary{margin-bottom:8px}
+.more label+label{margin-top:10px}
 .swap h2{margin:0;font:800 22px/1.15 var(--serif);color:var(--head)}
 .swap .sub{margin:6px 0 14px;font-size:14px;color:var(--muted)}
 .tip{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:14px;padding:10px 12px;font-size:13.5px;margin-bottom:14px}
@@ -104,7 +124,14 @@ h1{margin:0;font:900 clamp(26px,7vw,31px)/1.05 var(--serif);letter-spacing:-.02e
 .done a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;padding:0 20px;border-radius:999px;background:var(--gold);color:#fff;font-weight:700;text-decoration:none}
 @media(max-width:380px){.r2{grid-template-columns:minmax(0,1fr)}}
 </style>
-  <section class="swap" id="swap" aria-labelledby="swapTitle">
+  <section class="teaser" id="teaser">
+    <div><h2 id="teaserTitle">Swap contacts</h2><p id="teaserSub">Send your info back in one tap.</p></div>
+    <button type="button" id="teaserBtn" aria-label="Exchange contacts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4"/><path d="M3 8h13a4 4 0 0 1 4 4"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8a4 4 0 0 1-4-4"/></svg></button>
+  </section>
+  <div class="sheetbg" id="sheetbg"></div>
+  <section class="swap" id="swap" role="dialog" aria-modal="true" aria-labelledby="swapTitle">
+    <div class="grab" aria-hidden="true"></div>
+    <button class="sx" type="button" id="sheetClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     <div id="formBox">
       <h2 id="swapTitle">Swap contacts</h2>
       <p class="sub" id="swapSub">Send your info back in one tap so we can follow up.</p>
@@ -123,8 +150,10 @@ h1{margin:0;font:900 clamp(26px,7vw,31px)/1.05 var(--serif);letter-spacing:-.02e
           <label><span data-i="lPhone">Phone</span><input name="phone" id="lPhone" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="next"></label>
         </div>
         <label><span data-i="lCompany">Company</span><input name="company" id="lCompany" autocomplete="organization" enterkeyhint="next"></label>
+        <details class="more" id="more"><summary data-i="more">Add a note (optional)</summary>
         <label><span data-i="lNeed">What can we help with?</span><select name="need" id="lNeed"></select></label>
-        <label><span data-i="lMsg">Anything else? (optional)</span><textarea name="message" id="lMsg" autocomplete="off"></textarea></label>
+        <label><span data-i="lMsg">Anything else?</span><textarea name="message" id="lMsg" autocomplete="off"></textarea></label>
+        </details>
         <p class="err" id="err" role="alert"></p>
         <button class="send" type="submit" id="send">Send my contact</button>
         <p class="fine"><span data-i="fine">By sending, you agree that RKR Business Consulting may contact you about your request.</span> <a href="/privacy-policy" data-i="privacy">Privacy policy</a></p>
@@ -170,12 +199,12 @@ if (mode === "site") {
 }
 
 const T = {
-  en: { save: "Save contact", call: "Call", text: "Text", email: "Email", tip: "On iPhone, tap <b>Name</b>, then choose <b>AutoFill Contact</b> above the keyboard to fill everything at once.", pick: "Choose my contact", lName: "Name", lEmail: "Email", lPhone: "Phone", lCompany: "Company", lNeed: "What can we help with?", lMsg: "Anything else? (optional)", fine: "By sending, you agree that RKR Business Consulting may contact you about your request.", privacy: "Privacy policy",
+  en: { save: "Save contact", call: "Call", text: "Text", email: "Email", tip: "Tap <b>AutoFill Contact</b> above your keyboard to fill everything at once.", pick: "Choose from my contacts", xbtn: "Exchange contacts", xsub: "Send yours in one tap", more: "Add a note (optional)", sent: "Contact sent", sentSub: f => `${f} has your info`, lName: "Name", lEmail: "Email", lPhone: "Phone", lCompany: "Company", lNeed: "What can we help with?", lMsg: "Anything else?", fine: "By sending, you agree that RKR Business Consulting may contact you about your request.", privacy: "Privacy policy",
         swap: f => `Swap contacts with ${f}`, swapSub: f => `Send your info back in one tap so ${f} can follow up.`, book: f => `Book a free 30-minute consult with ${f}`, bookSub: () => "Share your details and we'll set up a time that works for you.",
         sendSwap: f => `Send my contact to ${f}`, sendBook: () => "Request my free consult", yourTurn: f => `Your turn: send your contact to ${f}`, yourTurnSub: f => `One tap and ${f} will have your info too.`, met: e => `Met at <b>${esc(e)}</b>`, need0: "Just staying in touch",
         needs: ["Getting out of the day-to-day", "Fractional COO support", "Growth planning", "Team structure & accountability", "Processes & SOPs", "CRM, systems & automation", "KPIs & reporting", "Sales & revenue growth"],
         thanks: "Thanks!", thanksSub: f => `${f} has your info and will reach out soon.`, visit: "Visit our website", errNeed: "Add your name and an email or phone number.", errEmail: "That email doesn't look right.", errSend: "Couldn't send. Check your connection and try again.", notFound: "This card isn't active", notFoundSub: "You can still reach RKR Business Consulting below." },
-  es: { save: "Guardar contacto", call: "Llamar", text: "Mensaje", email: "Correo", tip: "En iPhone, toca <b>Nombre</b> y elige <b>Autorrellenar contacto</b> sobre el teclado para completar todo de una vez.", pick: "Elegir mi contacto", lName: "Nombre", lEmail: "Correo", lPhone: "Teléfono", lCompany: "Empresa", lNeed: "¿En qué podemos ayudarte?", lMsg: "¿Algo más? (opcional)", fine: "Al enviar, aceptas que RKR Business Consulting te contacte sobre tu solicitud.", privacy: "Política de privacidad",
+  es: { save: "Guardar contacto", call: "Llamar", text: "Mensaje", email: "Correo", tip: "Toca <b>Autorrellenar contacto</b> sobre el teclado para completar todo de una vez.", pick: "Elegir de mis contactos", xbtn: "Intercambiar contactos", xsub: "Envía el tuyo con un toque", more: "Agregar una nota (opcional)", sent: "Contacto enviado", sentSub: f => `${f} tiene tus datos`, lName: "Nombre", lEmail: "Correo", lPhone: "Teléfono", lCompany: "Empresa", lNeed: "¿En qué podemos ayudarte?", lMsg: "¿Algo más?", fine: "Al enviar, aceptas que RKR Business Consulting te contacte sobre tu solicitud.", privacy: "Política de privacidad",
         swap: f => `Intercambia contactos con ${f}`, swapSub: f => `Envía tus datos con un toque para que ${f} te contacte.`, book: f => `Agenda una consulta gratis de 30 minutos con ${f}`, bookSub: () => "Comparte tus datos y coordinaremos un horario.",
         sendSwap: f => `Enviar mi contacto a ${f}`, sendBook: () => "Solicitar mi consulta gratis", yourTurn: f => `Tu turno: envía tu contacto a ${f}`, yourTurnSub: f => `Con un toque ${f} también tendrá tus datos.`, met: e => `Nos conocimos en <b>${esc(e)}</b>`, need0: "Solo mantener el contacto",
         needs: ["Salir del día a día", "Apoyo de COO fraccional", "Planificación de crecimiento", "Estructura y responsabilidad del equipo", "Procesos y SOPs", "CRM, sistemas y automatización", "KPIs e informes", "Ventas y crecimiento"],
@@ -183,7 +212,7 @@ const T = {
 };
 let lang = /^es/i.test(navigator.language || "") ? "es" : "en";
 try { const s = localStorage.getItem("rkr-scan-lang"); if (s === "en" || s === "es") lang = s; } catch (e) {}
-let member = null;
+let member = null, sentDone = false;
 const first = () => member ? member.name.split(" ")[0] : "RKR";
 
 const applyLang = () => {
@@ -197,6 +226,8 @@ const applyLang = () => {
   $("lNeed").value = cur;
   const f = first();
   $("swapTitle").textContent = mode === "book" ? t.book(f) : t.swap(f);
+  $("teaserTitle").textContent = sentDone ? t.sent : t.swap(f); $("teaserSub").textContent = sentDone ? t.sentSub(f) : t.xsub;
+  if (sentDone) { $("xbtn").querySelector("b").textContent = t.sent; $("xbtn").querySelector("small").textContent = t.sentSub(f); }
   $("swapSub").textContent = mode === "book" ? t.bookSub(f) : t.swapSub(f);
   $("send").textContent = mode === "book" ? t.sendBook(f) : t.sendSwap(f);
   $("doneTitle").textContent = t.thanks; $("doneSub").textContent = t.thanksSub(f); $("doneLink").textContent = t.visit;
@@ -232,12 +263,25 @@ if (mode !== "site") {
     $("name").textContent = T[lang].notFound; $("title").textContent = T[lang].notFoundSub;
     $("save").href = SITE; $("save").querySelector("span").textContent = T[lang].visit;
     document.querySelectorAll(".acts a").forEach(a => a.hidden = true);
-    $("swap").hidden = true;
+    $("swap").hidden = true; $("teaser").hidden = true; $("xbtn").hidden = true;
   });
-  if (mode === "book") setTimeout(() => $("swap").scrollIntoView({ behavior: "smooth", block: "start" }), 400);
+  if (mode === "book") setTimeout(() => openSheet(false), 500);
 }
 
 document.querySelectorAll(".acts a").forEach(a => a.addEventListener("click", () => send(a.dataset.t)));
+// exchange sheet: opening from a tap focuses Name so iPhone shows AutoFill Contact straight away
+function openSheet(focus) {
+  if (!member || $("swap").hidden) return;
+  $("swap").classList.add("open"); $("sheetbg").classList.add("on"); document.body.style.overflow = "hidden";
+  if (focus && $("done").hidden) { try { $("lName").focus({ preventScroll: true }); } catch (e) { $("lName").focus(); } }
+}
+function closeSheet() { $("swap").classList.remove("open"); $("sheetbg").classList.remove("on"); document.body.style.overflow = ""; }
+$("xbtn").addEventListener("click", () => sentDone ? openSheet(false) : openSheet(true));
+$("teaserBtn").addEventListener("click", () => openSheet(!sentDone));
+$("teaser").addEventListener("click", e => { if (e.target === $("teaser") || e.target.closest("h2,p")) openSheet(!sentDone); });
+$("sheetClose").addEventListener("click", closeSheet);
+$("sheetbg").addEventListener("click", closeSheet);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
 // after they save the contact, invite them to send theirs back
 let nudged = false;
 $("save").addEventListener("click", () => {
@@ -245,9 +289,8 @@ $("save").addEventListener("click", () => {
   nudged = true;
   setTimeout(() => {
     const t = T[lang], f = first();
-    $("swap").classList.add("nudge");
     $("swapTitle").textContent = t.yourTurn(f); $("swapSub").textContent = t.yourTurnSub(f);
-    $("swap").scrollIntoView({ behavior: "smooth", block: "start" });
+    openSheet(false);
   }, 900);
 });
 
@@ -288,8 +331,10 @@ $("leadForm").addEventListener("submit", async e => {
     if (!r.ok) throw new Error("send");
     // Also hand it to Netlify Forms so the owner gets an email notification.
     fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(fd).toString() }).catch(() => {});
-    $("formBox").hidden = true; $("done").hidden = false;
-    $("done").scrollIntoView({ behavior: "smooth", block: "center" });
+    $("formBox").hidden = true; $("done").hidden = false; sentDone = true;
+    $("xbtn").classList.add("sent"); applyLang();
+    try { document.activeElement && document.activeElement.blur(); } catch (e2) {}
+    setTimeout(closeSheet, 2600);
   } catch (err) { $("err").textContent = t.errSend; }
   finally { $("send").disabled = false; }
 });
