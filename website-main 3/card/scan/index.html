@@ -96,6 +96,8 @@ h1{margin:0;font:900 clamp(26px,7vw,31px)/1.05 var(--serif);letter-spacing:-.02e
 .err{margin:0;color:#a3341f;font-size:13.5px;font-weight:600}
 .err:empty{display:none}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.swap.nudge{box-shadow:0 0 0 3px var(--gold),0 18px 44px rgba(200,168,56,.25);animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.98)}60%{transform:scale(1.01)}100%{transform:scale(1)}}
 .done{text-align:center;padding:10px 0 4px}
 .done .ok{width:56px;height:56px;border-radius:50%;background:#efe5c4;color:var(--gold-d);display:grid;place-items:center;margin:0 auto 10px}
 .done h2{margin-bottom:6px}
@@ -154,7 +156,7 @@ const pathRep = (location.pathname.match(/^\/c\/([a-z0-9-]{1,40})/i) || [])[1];
 const rep = (pathRep || q.get("rep") || "rachelle").toLowerCase();
 const eventName = (q.get("e") || "").slice(0, 60);
 const mode = q.get("to") === "site" ? "site" : q.get("book") ? "book" : "contact";
-let sid = ""; try { sid = sessionStorage.getItem("rkr-sid") || ""; if (!sid) { sid = Math.random().toString(36).slice(2, 12); sessionStorage.setItem("rkr-sid", sid); } } catch (e) { sid = Math.random().toString(36).slice(2, 12); }
+let sid = ""; try { sid = localStorage.getItem("rkr-vid") || ""; if (!sid) { sid = Math.random().toString(36).slice(2, 12); localStorage.setItem("rkr-vid", sid); } } catch (e) { sid = Math.random().toString(36).slice(2, 12); }
 
 const send = (type, extra) => {
   const body = JSON.stringify(Object.assign({ type, rep, event: eventName, sid, lang: navigator.language || "" }, extra || {}));
@@ -170,12 +172,12 @@ if (mode === "site") {
 const T = {
   en: { save: "Save contact", call: "Call", text: "Text", email: "Email", tip: "On iPhone, tap <b>Name</b>, then choose <b>AutoFill Contact</b> above the keyboard to fill everything at once.", pick: "Choose my contact", lName: "Name", lEmail: "Email", lPhone: "Phone", lCompany: "Company", lNeed: "What can we help with?", lMsg: "Anything else? (optional)", fine: "By sending, you agree that RKR Business Consulting may contact you about your request.", privacy: "Privacy policy",
         swap: f => `Swap contacts with ${f}`, swapSub: f => `Send your info back in one tap so ${f} can follow up.`, book: f => `Book a free 30-minute consult with ${f}`, bookSub: () => "Share your details and we'll set up a time that works for you.",
-        sendSwap: f => `Send my contact to ${f}`, sendBook: () => "Request my free consult", met: e => `Met at <b>${esc(e)}</b>`, need0: "Just staying in touch",
+        sendSwap: f => `Send my contact to ${f}`, sendBook: () => "Request my free consult", yourTurn: f => `Your turn: send your contact to ${f}`, yourTurnSub: f => `One tap and ${f} will have your info too.`, met: e => `Met at <b>${esc(e)}</b>`, need0: "Just staying in touch",
         needs: ["Getting out of the day-to-day", "Fractional COO support", "Growth planning", "Team structure & accountability", "Processes & SOPs", "CRM, systems & automation", "KPIs & reporting", "Sales & revenue growth"],
         thanks: "Thanks!", thanksSub: f => `${f} has your info and will reach out soon.`, visit: "Visit our website", errNeed: "Add your name and an email or phone number.", errEmail: "That email doesn't look right.", errSend: "Couldn't send. Check your connection and try again.", notFound: "This card isn't active", notFoundSub: "You can still reach RKR Business Consulting below." },
   es: { save: "Guardar contacto", call: "Llamar", text: "Mensaje", email: "Correo", tip: "En iPhone, toca <b>Nombre</b> y elige <b>Autorrellenar contacto</b> sobre el teclado para completar todo de una vez.", pick: "Elegir mi contacto", lName: "Nombre", lEmail: "Correo", lPhone: "Teléfono", lCompany: "Empresa", lNeed: "¿En qué podemos ayudarte?", lMsg: "¿Algo más? (opcional)", fine: "Al enviar, aceptas que RKR Business Consulting te contacte sobre tu solicitud.", privacy: "Política de privacidad",
         swap: f => `Intercambia contactos con ${f}`, swapSub: f => `Envía tus datos con un toque para que ${f} te contacte.`, book: f => `Agenda una consulta gratis de 30 minutos con ${f}`, bookSub: () => "Comparte tus datos y coordinaremos un horario.",
-        sendSwap: f => `Enviar mi contacto a ${f}`, sendBook: () => "Solicitar mi consulta gratis", met: e => `Nos conocimos en <b>${esc(e)}</b>`, need0: "Solo mantener el contacto",
+        sendSwap: f => `Enviar mi contacto a ${f}`, sendBook: () => "Solicitar mi consulta gratis", yourTurn: f => `Tu turno: envía tu contacto a ${f}`, yourTurnSub: f => `Con un toque ${f} también tendrá tus datos.`, met: e => `Nos conocimos en <b>${esc(e)}</b>`, need0: "Solo mantener el contacto",
         needs: ["Salir del día a día", "Apoyo de COO fraccional", "Planificación de crecimiento", "Estructura y responsabilidad del equipo", "Procesos y SOPs", "CRM, sistemas y automatización", "KPIs e informes", "Ventas y crecimiento"],
         thanks: "¡Gracias!", thanksSub: f => `${f} tiene tus datos y te contactará pronto.`, visit: "Visitar nuestro sitio", errNeed: "Agrega tu nombre y un correo o teléfono.", errEmail: "Ese correo no parece correcto.", errSend: "No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.", notFound: "Esta tarjeta no está activa", notFoundSub: "Aún puedes contactar a RKR Business Consulting abajo." }
 };
@@ -236,6 +238,18 @@ if (mode !== "site") {
 }
 
 document.querySelectorAll(".acts a").forEach(a => a.addEventListener("click", () => send(a.dataset.t)));
+// after they save the contact, invite them to send theirs back
+let nudged = false;
+$("save").addEventListener("click", () => {
+  if (nudged || !member || $("swap").hidden || !$("done").hidden) return;
+  nudged = true;
+  setTimeout(() => {
+    const t = T[lang], f = first();
+    $("swap").classList.add("nudge");
+    $("swapTitle").textContent = t.yourTurn(f); $("swapSub").textContent = t.yourTurnSub(f);
+    $("swap").scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 900);
+});
 
 // Android: pull the person's own card from their contacts. iPhone uses Safari's AutoFill Contact instead.
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
