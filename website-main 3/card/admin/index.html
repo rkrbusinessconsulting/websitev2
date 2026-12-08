@@ -118,7 +118,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   </section>
 
   <section class="panel sec">
-    <div class="h"><h2>Recent activity</h2></div>
+    <div class="h"><h2>Recent activity</h2><span class="muted" style="font-size:13px">Names appear once a person shares their contact. Until then each phone shows as a visitor code.</span></div>
     <div class="scroll"><table class="stack" id="feed"></table></div>
   </section>
 
@@ -198,11 +198,15 @@ function render() {
   $("who").innerHTML = '<option value="">Whole team</option>' + data.team.map(m => `<option value="${esc(m.slug)}">${esc(m.name)}</option>`).join("");
   $("who").value = data.team.some(m => m.slug === curWho) ? curWho : "";
   const ev = data.events.filter(e => !who || e.rep === who);
+  const nameBySid = {};
+  data.events.forEach(e => { if (e.type === "lead" && e.sid && e.lead && !nameBySid[e.sid]) nameBySid[e.sid] = e.lead.name; });
+  const person = e => (e.lead && e.lead.name) || nameBySid[e.sid] || "";
+  const visitorTag = e => e.sid ? "Visitor " + e.sid.slice(0, 4).toUpperCase() : "Visitor";
   const n = t => ev.filter(e => e.type === t).length;
   const scans = n("scan") + n("book") + n("site"), saves = n("save"), leads = n("lead");
   $("sub").textContent = `Last ${data.days} days · updated ${fmt(data.generated)}`;
   $("kpis").innerHTML = [
-    ["Scans", scans, "people who opened a card"],
+    ["Scans", scans, `${new Set(ev.filter(e => ["scan", "book", "site"].includes(e.type)).map(e => e.sid || e.id)).size} different people`],
     ["Contacts saved", saves, pct(saves, scans) + " of scans"],
     ["Leads", leads, "shared their contact back", "hl"],
     ["Lead rate", pct(leads, scans), "leads ÷ scans"]
@@ -242,7 +246,7 @@ function render() {
 
   // feed
   const F = ev.slice(0, 40);
-  $("feed").innerHTML = F.length ? `<thead><tr><th>When</th><th>What</th><th>Team member</th><th>Event</th><th>Where</th><th>Device</th></tr></thead><tbody>` + F.map(e => `<tr><td data-l="When" style="white-space:nowrap">${fmt(e.ts)}</td><td data-l="What"><span class="pill ${e.type}">${esc(TYPE_LABEL[e.type] || e.type)}</span>${e.type === "lead" ? " " + esc(e.lead.name) : ""}</td><td data-l="Member">${esc(nameOf[e.rep] || e.rep)}</td><td data-l="Event">${esc(e.event || "–")}</td><td data-l="Where">${esc(place(e))}</td><td data-l="Device">${esc([e.device, e.browser].filter(Boolean).join(" · "))}</td></tr>`).join("") + "</tbody>"
+  $("feed").innerHTML = F.length ? `<thead><tr><th>When</th><th>Who</th><th>What</th><th>Team member</th><th>Event</th><th>Where</th><th>Device</th></tr></thead><tbody>` + F.map(e => `<tr><td data-l="When" style="white-space:nowrap">${fmt(e.ts)}</td><td data-l="Who">${person(e) ? `<b class="lead-name">${esc(person(e))}</b>` : `<span class="muted" title="Hasn't shared their contact yet">${esc(visitorTag(e))}</span>`}</td><td data-l="What"><span class="pill ${e.type}">${esc(TYPE_LABEL[e.type] || e.type)}</span></td><td data-l="Member">${esc(nameOf[e.rep] || e.rep)}</td><td data-l="Event">${esc(e.event || "–")}</td><td data-l="Where">${esc(place(e))}</td><td data-l="Device">${esc([e.device, e.browser].filter(Boolean).join(" · "))}</td></tr>`).join("") + "</tbody>"
     : '<tbody><tr><td class="empty">No activity in this period yet.</td></tr></tbody>';
 
   // team
