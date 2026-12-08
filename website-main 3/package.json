@@ -1,0 +1,8 @@
+{
+  "name": "rkr-website",
+  "private": true,
+  "description": "RKR Business Consulting site with digital card tracking functions",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}

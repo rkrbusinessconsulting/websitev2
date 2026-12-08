@@ -1,0 +1,51 @@
+# Static site (published from the repo root) plus small functions for the digital card tracking.
+[build]
+  publish = "."
+  command = "echo 'Static site with card tracking functions'"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Tracked QR codes: rkrbusinessconsulting.com/c/<team-member>
+[[redirects]]
+  from = "/c/*"
+  to = "/card/scan/index.html"
+  status = 200
+
+# Keep build and source files private
+[[redirects]]
+  from = "/node_modules/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/package.json"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/package-lock.json"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/netlify.toml"
+  to = "/404"
+  status = 404
+  force = true
+
+# Card, scan and dashboard pages stay out of search results
+[[headers]]
+  for = "/card/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+[[headers]]
+  for = "/c/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
